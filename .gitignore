@@ -1,0 +1,68 @@
+# ==============================================================================
+# .gitignore - Sales Performance Analytics System
+# ==============================================================================
+
+# --- Environment Variables & Secrets ---
+# Never commit real credentials or API keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python Cache & Build Artifacts ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# --- Virtual Environments ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Testing & Coverage ---
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints/
+
+# --- Logs & Temporary Files ---
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# --- Local Databases & Temporary Data Artifacts ---
+*.db
+*.sqlite
+*.sqlite3
+
+# Optional: Uncomment the lines below if your raw/processed datasets are too large for GitHub
+# data/raw/*
+# !data/raw/.gitkeep
+# data/processed/*
+# !data/processed/.gitkeep
+
+# --- Power BI Temporary Files ---
+*.pbix.backup
+
+# --- IDE / Editor Settings ---
+.vscode/
+.idea/
+*.sublime-workspace
+
+# --- Operating System Files ---
+.DS_Store
+Thumbs.db
+desktop.ini

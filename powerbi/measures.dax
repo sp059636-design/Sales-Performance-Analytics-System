@@ -1,0 +1,103 @@
+// ============================================================================
+// powerbi/measures.dax
+// Sales Performance Analytics System - DAX Measures
+// ============================================================================
+// Table assumptions:
+//   - Fact / Detail table: 'superstore_cleaned' (or 'VW_POWERBI_SALES_DETAIL')
+//   - Dedicated Calendar table: 'Calendar' related 1:* to 'superstore_cleaned'[Order Date]
+// ============================================================================
+
+// --- 1. Core KPI Measures ---
+
+Total Sales =
+SUM ( 'superstore_cleaned'[Sales] )
+
+Total Orders =
+DISTINCTCOUNT ( 'superstore_cleaned'[Order ID] )
+
+Total Quantity =
+SUM ( 'superstore_cleaned'[Quantity] )
+
+Total Profit =
+SUM ( 'superstore_cleaned'[Profit] )
+
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+// --- 2. Profitability & Discount Measures ---
+
+Profit Margin =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+Average Discount =
+AVERAGE ( 'superstore_cleaned'[Discount] )
+
+Loss Making Line Items =
+CALCULATE (
+    COUNTROWS ( 'superstore_cleaned' ),
+    'superstore_cleaned'[Profit] < 0
+)
+
+// --- 3. Time-Intelligence Measures (using 'Calendar'[Date]) ---
+
+Previous Month Sales =
+CALCULATE (
+    [Total Sales],
+    DATEADD ( 'Calendar'[Date], -1, MONTH )
+)
+
+Monthly Sales Growth =
+VAR CurrentSales = [Total Sales]
+VAR PrevSales    = [Previous Month Sales]
+RETURN
+    IF (
+        NOT ISBLANK ( PrevSales ) && PrevSales <> 0,
+        DIVIDE ( CurrentSales - PrevSales, PrevSales ),
+        BLANK ()
+    )
+
+Monthly Sales Change =
+VAR PrevSales = [Previous Month Sales]
+RETURN
+    IF (
+        NOT ISBLANK ( PrevSales ),
+        [Total Sales] - PrevSales,
+        BLANK ()
+    )
+
+YTD Sales =
+TOTALYTD ( [Total Sales], 'Calendar'[Date] )
+
+// --- 4. Ranking & Contribution Measures ---
+
+Product Sales Rank =
+RANKX (
+    ALLSELECTED ( 'superstore_cleaned'[Product Name] ),
+    [Total Sales],
+    ,
+    DESC,
+    DENSE
+)
+
+Regional Sales Share =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( 'superstore_cleaned'[Region] ) ),
+    0
+)
+
+// --- 5. Calendar Table DAX Expression (Calculated Table in Power BI) ---
+// Create a new table named `Calendar` in Modeling -> New Table:
+//
+// Calendar =
+// ADDCOLUMNS (
+//     CALENDAR (
+//         MIN ( 'superstore_cleaned'[Order Date] ),
+//         MAX ( 'superstore_cleaned'[Order Date] )
+//     ),
+//     "Year", YEAR ( [Date] ),
+//     "Quarter", "Q" & FORMAT ( [Date], "Q" ),
+//     "Month Number", MONTH ( [Date] ),
+//     "Month Name", FORMAT ( [Date], "MMM" ),
+//     "Year-Month", FORMAT ( [Date], "YYYY-MM" )
+// )
